@@ -14,11 +14,11 @@ ii) _A directory `/<source_root>/` will be referred to in these instructions, th
 ### Building etcd
 1. Install the build dependencies
 
-    For RHEL7.1
+    For RHEL 7.1
     ```shell
     sudo yum install curl wget tar 
     ```
-    For SLES12
+    For SLES 12
     ```shell
     sudo zypper install curl wget tar 
     
