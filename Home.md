@@ -78,7 +78,7 @@ ii) _A directory `/<source_root>/` will be referred to in these instructions, th
 
   _iii) Few test case failures seem intermittent and should pass on multiple run._
 
-6. Run etcd service 
+6. Test etcd service 
     ```
     cd /<source_root>/etcd-2.3.2
     ./bin/etcd
@@ -90,9 +90,7 @@ ii) _A directory `/<source_root>/` will be referred to in these instructions, th
    export ETCD_UNSUPPORTED_ARCH=s390x
    ```
    
-7. Test etcd service
-
-  Above command `./bin/etcd` will start a single-member cluster of etcd. This which will bring it up listening on port 2379 for client communication and on port 2380 for server-to-server communication.
+ This will bring it up listening on port 2379 for client communication and on port 2380 for server-to-server communication.
 
   Next, let's set a single key, and then retrieve it:
 
