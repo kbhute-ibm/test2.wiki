@@ -74,7 +74,7 @@ ii) _A directory `/<source_root>/` will be referred to in these instructions, th
        .
   ```
 
-  _**Note:** If the test case still fails, increase the timeout more than 100._  ## 
+  _**Note:** If the test case still fails, increase the timeout more than 100._   
   _iii) Test case failures seem intermittent and should pass on multiple run._
 
 6. Run etcd service 
