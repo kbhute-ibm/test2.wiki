@@ -54,9 +54,11 @@ For Ubuntu 16.04
    
 
 3. Modify file `$GOPATH/src/github.com/hashicorp/consul/scripts/build.sh` with your choice
-   of editor
-   ```
-   replace line from 40 to 45 with "cd $DIR" and add "go install" to the following line
+   of editor and replace lines from 40 to 45 with following commands:
+   
+  ```
+    cd $DIR
+    go install
    ```
 
    These lines invoke tool [gox](https://github.com/mitchellh/gox) and compile for
