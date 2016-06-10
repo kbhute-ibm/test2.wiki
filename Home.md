@@ -12,31 +12,30 @@ i) _When following the steps below please use a standard permission user unless 
 ii) _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 ## Install Dependencies
 
-1. RHEL 7.1
+For RHEL 7.1
    ```
    sudo yum install git vi gcc tar wget make unzip
    ```
    
-2. SLES 12
+For SLES 12
    ```
    sudo zypper install git vi gcc tar wget make unzip
    ```
    
-3. Ubuntu 16.04
+For Ubuntu 16.04
    ```
    sudo apt-get update && \
    sudo apt-get install git vim gcc tar wget unzip
    ```
    
 ## Install GO Dependencies
-   1. RHEL 7.1 and SLES 12
+   For RHEL 7.1 and SLES 12, refer [Go](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go) recipe to install Go.
 
-       [Building Go on z System](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go)
-	 
-   2. Ubuntu 16.04 
-      ```
+   For Ubuntu 16.04, install following dependency:    
+   
+   ```
       sudo apt-get install golang-1.6
-      ```
+   ```
 
 ## Building Consul from its source
 1. Set GOPATH Environment Variables
@@ -74,13 +73,13 @@ ii) _A directory `/<source_root>/` will be referred to in these instructions, th
    ```
 5. Build consul
 
-   For RHEL 7.1 and SLES 12:
+   For RHEL 7.1 and SLES 12
    ```
    cd $GOPATH/src/github.com/hashicorp/consul/
    make
    ```
      
-   For Ubuntu 16.04:
+   For Ubuntu 16.04
    ```
    cd $GOPATH/src/github.com/hashicorp/consul/
    sudo -E make
@@ -174,18 +173,12 @@ _Click [here](https://www.consul.io/docs/agent/options.html) to read more about 
   ```
 _**Note:**_ Click [here](http://www.mammatustech.com/consul-service-discovery-and-health-for-microservices-architecture-tutorial) to read more about how to register a new service.
 
-## Reference:
+## References:
 
-[How to write go code](https://golang.org/doc/code.html)
-
-[Building Go for z System](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go)
-
-[Consul](https://github.com/hashicorp/consul)
-
-[Godeps](https://github.com/tools/godep)
-
-[gox](https://github.com/mitchellh/gox)
-	 
-https://www.consul.io/  
-	 
-https://github.com/hashicorp/consul
+  [How to write go code](https://golang.org/doc/code.html)  
+  [Building Go for z System](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go)  
+  [Consul](https://github.com/hashicorp/consul)  
+  [Godeps](https://github.com/tools/godep)  
+  [gox](https://github.com/mitchellh/gox)  	 
+  https://www.consul.io/  	 
+  https://github.com/hashicorp/consul
