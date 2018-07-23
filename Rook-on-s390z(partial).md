@@ -1,14 +1,14 @@
-#Run as root user
+#### Run as root user
 
 apt-get update
 apt-get install -y curl docker git make wget firewalld gnutls-bin
 
-#Install Docker version 1.13.1
-#For now copy docker binary  1.13.1 from /scratch/ecos0013/chandranana/Docker1.13/
+#### Install Docker version 1.13.1
+#### For now copy docker binary  1.13.1 from /scratch/ecos0013/chandranana/Docker1.13/
 
 mkdir -p /<source_root>/src/github.com/rook
 
-#installing go 1.8
+#### installing go 1.8
 cd  /<source_root>/src/github.com/
 curl -O https://storage.googleapis.com/golang/go1.8.linux-s390x.tar.gz
 tar -xvf go1.8.linux-s390x.tar.gz
@@ -17,10 +17,10 @@ mv go /usr/local
 export PATH=/usr/local/go/bin:$PATH
 export GOPATH=/<source_root>/
 
-#build helm v2.5.1 - refer recipe for v2.6.1 buildhttps://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505
+#### build helm v2.5.1 - refer recipe for v2.6.1 buildhttps://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505
 cd  /<source_root>/src/github.com/
 
-#building dep - https://github.com/golang/dep/blob/master/docs/installation.md
+#### building dep - https://github.com/golang/dep/blob/master/docs/installation.md
 cd /<source_root>/
 go get -d -u github.com/golang/dep
 cd $GOPATH/src/github.com/golang/dep
@@ -29,14 +29,14 @@ go install -ldflags="-X main.version=v0.3.2" ./cmd/dep
 export PATH=$GOPATH/bin:$PATH
 dep version
 
-#download source
+#### download source
 cd  /<source_root>/src/github.com/rook
 git clone https://github.com/rook/rook
 cd rook
 git checkout v0.7.1
 cd $GOPATH/src/github.com/rook/rook
 
-#Edit helm related make file
+#### Edit helm related make file
 diff --git a/build/makelib/helm.mk b/build/makelib/helm.mk
 index e0e2706..d5ed7e2 100644
 --- a/build/makelib/helm.mk
@@ -68,8 +68,8 @@ $(DEP):
 $(GOLINT):
 
 
-#make changes to build/makelib/common.mk
-#Edit build/makelib/common.mk to remove --dirty flag from git describe
+#### make changes to build/makelib/common.mk
+#### Edit build/makelib/common.mk to remove --dirty flag from git describe
 --- a/build/makelib/common.mk
 +++ b/build/makelib/common.mk
 @@ -35,7 +35,7 @@ GOHOSTOS := $(shell go env GOHOSTOS)
@@ -100,7 +100,7 @@ ifeq ($(origin VERSION), undefined)
 endif
 export VERSION
 
-# images/image.mk to remove platform check
+#### images/image.mk to remove platform check
 
 diff --git a/images/image.mk b/images/image.mk
 index b6618e3..f82df04 100644
@@ -137,7 +137,7 @@ ifeq ($(GOARCH),arm)
 OSBASEIMAGE=arm32v7/$(OSBASE)
 endif
 
-# Edit images/Makefile
+#### Edit images/Makefile
 diff --git a/images/Makefile b/images/Makefile
 index e3a9dfd..75cabad 100644
 --- a/images/Makefile
@@ -152,7 +152,7 @@ include image.mk
 # ====================================================================================
 # Image Targets
 
-#  Edit Makefile file to replace amd64 with s390x
+#### Edit Makefile file to replace amd64 with s390x
 diff --git a/Makefile b/Makefile
 index cf1b267..8b244cf 100644
 --- a/Makefile
@@ -171,7 +171,7 @@ build.all: build.common
         @$(MAKE) do.build.parallel
 
 
-#Edit DockerFile
+#### Edit DockerFile
 diff --git a/images/rook/Dockerfile.base b/images/rook/Dockerfile.base
 index cfde7d5..6d3391a 100644
 --- a/images/rook/Dockerfile.base
@@ -198,10 +198,10 @@ index cfde7d5..6d3391a 100644
      DEBIAN_FRONTEND=noninteractive apt-get clean && \
 
 
-#build rook
+#### build rook
 make
 
-#Create a container using rook-base-s390x image(generated after running make command) & build ceph binaries in it 
+#### Create a container using rook-base-s390x image(generated after running make command) & build ceph binaries in it 
 docker images
 docker run --name rook_update -it build-94774163/rook-base-s390x:latest
 ##Build ceph (https://clm-app.persistent.co.in:9443/ccm/web/projects/LoZ_CM#action=com.ibm.team.workitem.viewWorkItem&id=51060) in this container & Copy built binaries to /usr/bin
@@ -212,12 +212,12 @@ export PYTHONPATH=/home/ceph/src/pybind
 ldconfig
 exit
 
-#commit the changes, create image of the container and replace rook-base-s390x image with this image
+#### commit the changes, create image of the container and replace rook-base-s390x image with this image
 docker commit rook_update build-94774163/rook-base-s390x:new
 docker tag build-94774163/rook-base-s390x:latest build-94774163/rook-base-s390x:old
 docker tag build-94774163/rook-base-s390x:new build-94774163/rook-base-s390x:latest
 
-#Test Framework
+#### Test Framework
 1. Setup Miniube
 Installed golang-1.9
 git clone https://github.com/kubernetes/minikube.git $GOPATH/src/k8s.io/minikube
