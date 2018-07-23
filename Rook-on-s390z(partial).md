@@ -17,7 +17,9 @@ mv go /usr/local
 export PATH=/usr/local/go/bin:$PATH
 export GOPATH=/<source_root>/
 
-#### build helm v2.5.1 - refer recipe for v2.6.1 buildhttps://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505
+#### build helm v2.5.1 - refer recipe for v2.6.1 build
+
+https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505
 cd  /<source_root>/src/github.com/
 
 #### building dep - https://github.com/golang/dep/blob/master/docs/installation.md
