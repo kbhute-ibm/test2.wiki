@@ -230,7 +230,7 @@ docker tag build-94774163/rook-base-s390x:new build-94774163/rook-base-s390x:lat
 1. Setup Miniube  
 Installed golang-1.9  
 git clone https://github.com/kubernetes/minikube.git $GOPATH/src/k8s.io/minikube  
-cd $GOPATH/src/k8s.io/minikube  
+cd $GOPATH/src/k8s.io/minikube   
 git checkout v0.26.1  
 
 2. Edit tests/scripts/minikube.sh 
