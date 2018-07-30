@@ -225,14 +225,16 @@ docker commit rook_update build-94774163/rook-base-s390x:new
 docker tag build-94774163/rook-base-s390x:latest build-94774163/rook-base-s390x:old  
 docker tag build-94774163/rook-base-s390x:new build-94774163/rook-base-s390x:latest  
 
-#### Test Framework
-1. Setup Miniube
-Installed golang-1.9
-git clone https://github.com/kubernetes/minikube.git $GOPATH/src/k8s.io/minikube
-cd $GOPATH/src/k8s.io/minikube
-git checkout v0.26.1
+#### Test Framework  
+1. Setup Miniube  
+Installed golang-1.9  
+git clone https://github.com/kubernetes/minikube.git $GOPATH/src/k8s.io/minikube  
+cd $GOPATH/src/k8s.io/minikube  
+git checkout v0.26.1  
 
-2. Edit tests/scripts/minikube.sh
+2. Edit tests/scripts/minikube.sh 
+  
+```diff
 @@ -13,7 +13,7 @@ EOF
     
 @@ -13,7 +13,7 @@ EOF
@@ -307,10 +309,12 @@ case "${1:-}" in
    clean)
      minikube delete
 
-
+```
 3. tests/scripts/minikube.sh up
 4. tests/scripts/minikube.sh helm
-5. Edit helm.sh
+5. Edit helm.sh  
+
+```diff
 --- a/tests/scripts/helm.sh
 +++ b/tests/scripts/helm.sh
 @@ -5,9 +5,9 @@ install() {
@@ -333,6 +337,7 @@ case "${1:-}" in
      helm repo add stable https://kubernetes-charts.storage.googleapis.com/
      ;;
    clean)
+```
 
 6. tests/scripts/helm.sh up
 7. _output/tests/linux_s390x/integration  -test.v |& tee test_log_1
