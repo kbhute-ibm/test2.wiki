@@ -1,0 +1,91 @@
+```diff
+diff --git a/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__ b/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__
+index 8efd56d..fdfc415 100644
+--- a/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__
++++ b/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__
+@@ -11,8 +11,8 @@ bash -c ' \
+       curl -L https://shaman.ceph.com/api/repos/$repo/master/latest/__ENV_[BASEOS_REPO]__/__ENV_[BASEOS_TAG]__/repo > /etc/yum.repos.d/$repo.repo ; \
+     done ; \
+   fi' && \
+-yum update -y && \
++/opt/ibm-yum.sh update -y && \
+ rpm --import 'https://download.ceph.com/keys/release.asc' && \
+ rpm -Uvh http://download.ceph.com/rpm-${CEPH_VERSION}/el7/noarch/ceph-release-1-1.el7.noarch.rpm && \
+-yum install -y epel-release && \
+-yum install -y __CEPH_BASE_PACKAGES__
++
++/opt/ibm-yum.sh install -y __CEPH_BASE_PACKAGES__
+```
+===========================
+
+```diff
+diff --git a/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__ b/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
+index c5836a0..0c8825a 100644
+--- a/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
++++ b/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
+@@ -1,3 +1,3 @@
+-yum update -y && \
+-yum install -y wget unzip util-linux python-setuptools udev device-mapper && \
+-yum install -y __CEPH_BASE_PACKAGES__
++/opt/ibm-yum.sh update -y && \
++/opt/ibm-yum.sh install -y wget unzip util-linux python-setuptools udev device-mapper && \
++/opt/ibm-yum.sh install -y __CEPH_BASE_PACKAGES__
+```
+
+```diff
+diff --git a/maint-lib/makelib.mk b/maint-lib/makelib.mk
+index 3f5057a..6106985 100644
+--- a/maint-lib/makelib.mk
++++ b/maint-lib/makelib.mk
+@@ -1,5 +1,5 @@
+ # Container images built for each flavor
+-IMAGES_TO_BUILD := daemon-base daemon
++IMAGES_TO_BUILD := daemon-base
+ 
+ HOST_ARCH ?= $(shell uname --machine)
+ 
+@@ -14,7 +14,7 @@ define set_env_vars
+ $(shell bash -c 'set -eu ; \
+ 	function set_var () { export $$1="$$2" ; echo -n $$1="\"$$2\" " ; } ; \
+ 	function val_or_default () { if [ -n "$$1" ]; then echo "$$1" ; else echo "$$2" ; fi ; } ; \
+-	set_var HOST_ARCH          "$(word 1, $(subst $(comma), ,$(1)))" ; \
++        set_var HOST_ARCH          "$(word 1, $(subst $(comma), ,$(1)))" ; \
+ 	ceph_version_spec="$(word 2, $(subst $(comma), ,$(1)))" ; \
+ 	set_var CEPH_VERSION       "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_VERSION)" ; \
+ 	set_var CEPH_POINT_RELEASE "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_POINT_RELEASE)" ; \
+```
+
+```diff
+diff --git a/src/daemon-base/Dockerfile b/src/daemon-base/Dockerfile
+index 2e496ed..ec02ae5 100644
+--- a/src/daemon-base/Dockerfile
++++ b/src/daemon-base/Dockerfile
+@@ -1,6 +1,7 @@
+ # CEPH DAEMON BASE IMAGE
+ 
+-FROM __ENV_[BASE_IMAGE]__
++#FROM __ENV_[BASE_IMAGE]__
++FROM ecos0003:5000/rhel:7.5
+ MAINTAINER __DOCKERFILE_MAINTAINER__
+ 
+ __DOCKERFILE_TRACEABILITY_LABELS__
+diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
+index 190cfd1..f8e6d1a 100644
+--- a/src/daemon-base/__CEPH_BASE_PACKAGES__
++++ b/src/daemon-base/__CEPH_BASE_PACKAGES__
+@@ -2,13 +2,5 @@
+         ca-certificates \
+         e2fsprogs \
+         ceph-common__ENV_[CEPH_POINT_RELEASE]__  \
+-        ceph-mon__ENV_[CEPH_POINT_RELEASE]__  \
+-        ceph-osd__ENV_[CEPH_POINT_RELEASE]__ \
+-        ceph-mds__ENV_[CEPH_POINT_RELEASE]__ \
+-        rbd-mirror__ENV_[CEPH_POINT_RELEASE]__  \
+-        __CEPH_MGR_PACKAGE__\
+         kmod \
+-        lvm2 \
+-        __RADOSGW_PACKAGE__ \
+-        __GANESHA_PACKAGES__ \
+-        __ISCSI_PACKAGES__
++        lvm2
+```
