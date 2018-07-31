@@ -16,7 +16,7 @@ index 8efd56d..fdfc415 100644
 +
 +/opt/ibm-yum.sh install -y __CEPH_BASE_PACKAGES__
 ```
-===========================
+
 
 ```diff
 diff --git a/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__ b/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
@@ -69,6 +69,9 @@ index 2e496ed..ec02ae5 100644
  MAINTAINER __DOCKERFILE_MAINTAINER__
  
  __DOCKERFILE_TRACEABILITY_LABELS__
+```
+
+```diff
 diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
 index 190cfd1..f8e6d1a 100644
 --- a/src/daemon-base/__CEPH_BASE_PACKAGES__
