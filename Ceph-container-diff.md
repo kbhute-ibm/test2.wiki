@@ -1,23 +1,4 @@
 ```diff
-diff --git a/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__ b/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__
-index 8efd56d..fdfc415 100644
---- a/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__
-+++ b/ceph-releases/ALL/centos/daemon-base/__DOCKERFILE_INSTALL__
-@@ -11,8 +11,8 @@ bash -c ' \
-       curl -L https://shaman.ceph.com/api/repos/$repo/master/latest/__ENV_[BASEOS_REPO]__/__ENV_[BASEOS_TAG]__/repo > /etc/yum.repos.d/$repo.repo ; \
-     done ; \
-   fi' && \
--yum update -y && \
-+/opt/ibm-yum.sh update -y && \
- rpm --import 'https://download.ceph.com/keys/release.asc' && \
- rpm -Uvh http://download.ceph.com/rpm-${CEPH_VERSION}/el7/noarch/ceph-release-1-1.el7.noarch.rpm && \
--yum install -y epel-release && \
--yum install -y __CEPH_BASE_PACKAGES__
-+
-+/opt/ibm-yum.sh install -y __CEPH_BASE_PACKAGES__
-```
-
-```diff
 diff --git a/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__ b/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
 index c5836a0..0c8825a 100644
 --- a/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
