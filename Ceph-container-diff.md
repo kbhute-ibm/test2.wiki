@@ -96,3 +96,63 @@ index 190cfd1..f8e6d1a 100644
 -        __ISCSI_PACKAGES__
 +        lvm2
 ```
+
+__INSTALL_CEPH_MANUALLY__
+```
+RUN /opt/ibm-yum.sh install -y wget tar make git vim python-setuptools python-setuptools-devel && easy_install pip
+
+# Babeltrace
+RUN cd /home/test && /opt/ibm-yum.sh install -y uuid-devel glibc-devel glib2-devel popt-devel  libtool flex bison python3-sphinx automake autoconf elfutils-devel elfutils-libelf-devel libuuid-devel && git clone https://github.com/efficios/babeltrace && \
+  cd babeltrace && \
+  git checkout v1.5.4 && \
+  ./bootstrap && \
+  ./configure && \
+  make && \
+  make install && \
+  ldconfig
+
+# userspace-rcu
+RUN cd /home/test && git clone https://github.com/urcu/userspace-rcu && \
+    cd userspace-rcu/ && \
+    git checkout v0.10.1 && \
+    ./bootstrap && \
+    ./configure && \
+    make && \
+    make install && \
+    ldconfig
+
+# lttng-ust-dev
+RUN cd /home/test && git clone https://github.com/dgoulet/lttng-ust-dev && \
+   cd lttng-ust-dev/ && \
+  ./bootstrap && \
+  ./configure && \
+  make && \
+  make install && \
+  ldconfig
+
+# leveldb
+RUN cd /home/test && /opt/ibm-yum.sh install -y gcc-c++ && git clone https://github.com/google/leveldb && \
+   cd leveldb && \
+   git checkout v1.20 && \
+   make && \
+   cp out-shared/libleveldb.* /usr/lib/ && \
+   cp -r include/leveldb /usr/local/include/
+
+RUN cd /home/test && git clone https://github.com/ceph/ceph && \
+  cd ceph/ && \
+  git checkout v12.2.5
+
+RUN rm /home/test/ceph/ceph.spec.in /home/test/ceph/install-deps.sh /home/test/ceph/run-make-check.sh
+
+ADD ceph.spec.in /home/test/ceph/
+ADD install-deps.sh /home/test/ceph/
+
+RUN cd /home/test/ceph/ && \
+  ./install-deps.sh
+
+RUN cd /home/test/ceph/ && \
+  ./do_cmake.sh && \
+  cd build && \
+  make && \
+  make install && \
+  echo "Ceph 12.2.5 is installed succcessfully"
