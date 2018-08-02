@@ -17,7 +17,6 @@ index 8efd56d..fdfc415 100644
 +/opt/ibm-yum.sh install -y __CEPH_BASE_PACKAGES__
 ```
 
-
 ```diff
 diff --git a/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__ b/ceph-releases/ALL/rhel7/daemon-base/__DOCKERFILE_INSTALL__
 index c5836a0..0c8825a 100644
@@ -53,11 +52,8 @@ index 3f5057a..6106985 100644
  	ceph_version_spec="$(word 2, $(subst $(comma), ,$(1)))" ; \
  	set_var CEPH_VERSION       "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_VERSION)" ; \
  	set_var CEPH_POINT_RELEASE "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_POINT_RELEASE)" ; \
-```
-
-```diff
 diff --git a/src/daemon-base/Dockerfile b/src/daemon-base/Dockerfile
-index 2e496ed..ec02ae5 100644
+index 2e496ed..51dfec1 100644
 --- a/src/daemon-base/Dockerfile
 +++ b/src/daemon-base/Dockerfile
 @@ -1,6 +1,7 @@
@@ -69,6 +65,12 @@ index 2e496ed..ec02ae5 100644
  MAINTAINER __DOCKERFILE_MAINTAINER__
  
  __DOCKERFILE_TRACEABILITY_LABELS__
+@@ -41,3 +42,5 @@ RUN \
+     #
+     # Verify that the packages installed haven't been accidentally cleaned
+     __DOCKERFILE_VERIFY_PACKAGES__
++
++__INSTALL_CEPH_MANUALLY__
 ```
 
 ```diff
