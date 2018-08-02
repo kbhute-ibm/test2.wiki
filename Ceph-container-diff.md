@@ -51,6 +51,9 @@ index 3f5057a..6106985 100644
  	ceph_version_spec="$(word 2, $(subst $(comma), ,$(1)))" ; \
  	set_var CEPH_VERSION       "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_VERSION)" ; \
  	set_var CEPH_POINT_RELEASE "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_POINT_RELEASE)" ; \
+```
+
+```diff
 diff --git a/src/daemon-base/Dockerfile b/src/daemon-base/Dockerfile
 index 2e496ed..51dfec1 100644
 --- a/src/daemon-base/Dockerfile
