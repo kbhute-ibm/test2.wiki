@@ -47,8 +47,7 @@ index 3f5057a..6106985 100644
  $(shell bash -c 'set -eu ; \
  	function set_var () { export $$1="$$2" ; echo -n $$1="\"$$2\" " ; } ; \
  	function val_or_default () { if [ -n "$$1" ]; then echo "$$1" ; else echo "$$2" ; fi ; } ; \
--	set_var HOST_ARCH          "$(word 1, $(subst $(comma), ,$(1)))" ; \
-+        set_var HOST_ARCH          "$(word 1, $(subst $(comma), ,$(1)))" ; \
+	set_var HOST_ARCH          "$(word 1, $(subst $(comma), ,$(1)))" ; \
  	ceph_version_spec="$(word 2, $(subst $(comma), ,$(1)))" ; \
  	set_var CEPH_VERSION       "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_VERSION)" ; \
  	set_var CEPH_POINT_RELEASE "$$(bash maint-lib/ceph_version.sh "$$ceph_version_spec" CEPH_POINT_RELEASE)" ; \
