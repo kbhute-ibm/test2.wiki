@@ -109,3 +109,5 @@ go test -v -timeout 1800s ./tests/integration
 OR  
 #### To run unit tests  
 make test  
+
+helm -> needs helm restart or helm init --upgrade
