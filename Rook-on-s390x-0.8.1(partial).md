@@ -1,7 +1,7 @@
 #### Run as root user
 
-apt-get update
-apt-get install -y curl docker git make wget firewalld gnutls-bin
+yum update
+yum install -y curl docker git make wget firewalld gnutls
 
 #### Install Docker version 1.13.1
 #### For now copy docker binary  1.13.1 from /scratch/ecos0013/chandranana/Docker1.13/
@@ -17,7 +17,7 @@ mv go /usr/local
 export PATH=/usr/local/go/bin:$PATH
 export GOPATH=/<source_root>/
 
-#### build helm v2.5.1 - refer recipe for v2.6.1 build
+#### build helm v2.6.1 - refer recipe for v2.6.1 build
 
 https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505   
 cd  /<source_root>/src/github.com/  
@@ -26,8 +26,8 @@ cd  /<source_root>/src/github.com/
 cd /<source_root>/  
 go get -d -u github.com/golang/dep  
 cd $GOPATH/src/github.com/golang/dep  
-git checkout v0.3.2  
-go install -ldflags="-X main.version=v0.3.2" ./cmd/dep  
+git checkout v0.4.1 
+go install -ldflags="-X main.version=v0.4.1" ./cmd/dep  
 export PATH=$GOPATH/bin:$PATH  
 dep version  
 
