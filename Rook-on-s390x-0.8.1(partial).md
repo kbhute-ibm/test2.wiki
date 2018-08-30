@@ -207,23 +207,12 @@ index cfde7d5..6d3391a 100644
 
 #### build rook
 make
+# Ceph part
 
-#### Create a container using rook-base-s390x image(generated after running make command) & build ceph binaries in it 
-```
-docker images
-docker run --name rook_update -it build-94774163/rook-base-s390x:latest
-##Build ceph (https://clm-app.persistent.co.in:9443/ccm/web/projects/LoZ_CM#action=com.ibm.team.workitem.viewWorkItem&id=51060) in this container & Copy built binaries to /usr/bin
-cd /home
-cp /home/ceph/build/bin/* /usr/bin/
-export PATH=/usr/bin:$PATH
-export PYTHONPATH=/home/ceph/src/pybind
-ldconfig
-exit
-```
-#### commit the changes, create image of the container and replace rook-base-s390x image with this image  
-docker commit rook_update build-94774163/rook-base-s390x:new  
-docker tag build-94774163/rook-base-s390x:latest build-94774163/rook-base-s390x:old  
-docker tag build-94774163/rook-base-s390x:new build-94774163/rook-base-s390x:latest  
+# kubectl part
+curl -Lo kubectl https://storage.googleapis.com/kubernetes-release/release/v1.10.0/bin/linux/s390x/kubectl
+chmod +x kubectl 
+sudo mv kubectl /usr/local/bin/
 
 #### Test Framework  
 
