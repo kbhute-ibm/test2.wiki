@@ -1,7 +1,8 @@
+### Step 1: Prerequisites
 sudo yum update
 sudo yum install -y curl docker git make wget firewalld gnutls
 
-#### TODO Install Docker version > 1.13 && < 17 
+TODO Install Docker version > 1.13 && < 17 
 sudo yum install -y docker
 
 ```
@@ -10,7 +11,7 @@ export GOPATH=/<source_root>/
 export PATH=$GOPATH/bin:$PATH
 ```
 
-#### Installing go binaries
+* Install `go`
 ```
 cd  /<source_root>/src/github.com/
 curl -O https://storage.googleapis.com/golang/go1.8.linux-s390x.tar.gz
@@ -19,9 +20,10 @@ mv go /usr/local
 export PATH=/usr/local/go/bin:$PATH
 ```
 
-To build helm v2.6.1, refer [Helm recipe](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505)
+* Build `Helm` 
+  Refer [Helm recipe](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505) to build Helm v2.6.1
 
-#### Build `dep`
+* Build `dep`
 
 ```
 cd /<source_root>/  
@@ -33,23 +35,17 @@ export PATH=$GOPATH/bin:$PATH
 dep version  
 ```
 
-#### Get source code
-cd  /<source_root>/src/github.com/rook  
-git clone https://github.com/rook/rook  
-cd rook  
-git checkout v0.8.1  
-cd $GOPATH/src/github.com/rook/rook  
+* Build Ceph docker image
 
-#### Build ceph/daemon-base image from ceph-container
-cd /<source_root>/
+ 1. Create Dockerfile with following contents:
 
-* Build `ceph v12.2.7` base image with following dockerfile:
-  1. Create Dockerfile with following contents:
-
-```
+  ```
 FROM ecos0003:5000/rhel:7.5
 
 RUN yum install -y wget tar make git vim python-setuptools python-setuptools-devel && easy_install pip
+TODO: 
+COPY install-deps.sh /home/test/ceph
+COPY do-cmake.sh /home/test/ceph
 
 # Babeltrace
 RUN cd /home/test && yum install -y uuid-devel glibc-devel glib2-devel popt-devel  libtool flex bison python3-sphinx automake autoconf elfutils-devel elfutils-libelf-devel libuuid-devel && \
@@ -122,14 +118,16 @@ RUN ./install-deps.sh && \
 ENV PATH=/home/test/ceph/build/bin/:$PATH
 ENV PYTHONPATH=/home/test/ceph/src/pybind
 RUN ldconfig
-```
+  ```
 
   2. Build Ceph dockerfile as follows:
   ```
   docker build -t ceph_12.2.7:latest .
   ```
+__*Note:* Above command will create Ceph docker image with name ceph_12.2.7:latest which will be used as base image by ceph/daemon-base image.__
 
-#### Get source code for ceph-container
+* Get `ceph-container` source code
+
 ```
 cd /<scource_root>
 git clone https://github.com/ceph/ceph-container
@@ -138,7 +136,6 @@ git checkout v3.0.7
 ```
 
 Modify following files so that it just creates daemon-base image:
-
 * maint-lib/makelib.mk
 
 
@@ -200,7 +197,14 @@ index 190cfd1..f4843f5 100644
 -        __ISCSI_PACKAGES__
 ```
 
-
+### Step 2: Get source code
+```
+cd  /<source_root>/src/github.com/rook  
+git clone https://github.com/rook/rook  
+cd rook  
+git checkout v0.8.1  
+cd $GOPATH/src/github.com/rook/rook  
+```
 
 
 #### Edit helm related make file
