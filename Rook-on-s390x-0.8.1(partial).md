@@ -21,7 +21,8 @@ export PATH=/usr/local/go/bin:$PATH
 ```
 
 * Build `Helm` 
-  Refer [Helm recipe](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505) to build Helm v2.6.1
+
+  - Refer [Helm recipe](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm/7879b3689f86ddd54b5101c2cac9088fd4bc5505) to build Helm v2.6.1
 
 * Build `dep`
 
@@ -48,7 +49,8 @@ COPY install-deps.sh /home/test/ceph
 COPY do-cmake.sh /home/test/ceph
 
 # Babeltrace
-RUN cd /home/test && yum install -y uuid-devel glibc-devel glib2-devel popt-devel  libtool flex bison python3-sphinx automake autoconf elfutils-devel elfutils-libelf-devel libuuid-devel && \
+RUN cd /home/test && yum install -y uuid-devel glibc-devel glib2-devel popt-devel  \ 
+libtool flex bison python3-sphinx automake autoconf elfutils-devel elfutils-libelf-devel libuuid-devel && \
   git clone https://github.com/efficios/babeltrace && \
   cd babeltrace && \
   git checkout v1.5.4 && \
@@ -173,7 +175,7 @@ index fcb5f41..84ad6ac 100644
 +   BASE_IMAGE = 'ceph_12.2.7:latest'
 ```
 
-  3. src/daemon-base/__CEPH_BASE_PACKAGES__
+  3. `src/daemon-base/__CEPH_BASE_PACKAGES__`
 
   ```diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
 index 190cfd1..f4843f5 100644
@@ -198,7 +200,7 @@ index 190cfd1..f4843f5 100644
 
 TODO: Gangesha, ceph-common, rbd-mirror, CEPH_MGR_PACKAGE, __RADOSGW_PACKAGE__, __ISCSI_PACKAGES__
 
-* Build ceph-container to create ceph/daemon-base docker image
+* Build `ceph-container`
 ```
 make FLAVORS=luminous,rhel7 build
 ```
@@ -216,7 +218,7 @@ cd $GOPATH/src/github.com/rook/rook
 
 Modify below files to add s390x support:
 
-* Makefile
+* `Makefile` to remove platform check
 
 ```diff --git a/Makefile b/Makefile
 index b7f8c81..f960f3e 100644
@@ -233,7 +235,7 @@ index b7f8c81..f960f3e 100644
         @$(MAKE) -C images build.all
 ```
 
-* build/makelib/common.mk
+* `build/makelib/common.mk` 
 
 ```diff --git a/build/makelib/common.mk b/build/makelib/common.mk
 index 152df1e..d11dc9d 100644
@@ -269,7 +271,7 @@ index 152df1e..d11dc9d 100644
  export VERSION
 ```
 
-* build/makelib/golang.mk
+* `build/makelib/golang.mk` to copy existing `dep` binary
 
 ```diff --git a/build/makelib/golang.mk b/build/makelib/golang.mk
 index e41b081..3b8b2b1 100644
@@ -280,13 +282,13 @@ index e41b081..3b8b2b1 100644
                 mv $(TOOLS_HOST_DIR)/dep $@;\
         else \
 -               curl -sL -o $(DEP) https://github.com/golang/dep/releases/download/$(DEP_VERSION)/dep-$(GOHOSTOS)-$(GOHOSTARCH);\
-+       cp $(GOPATH)/bin/dep $(TOOLS_HOST_DIR)/dep-v0.4.1;\
++               cp $(GOPATH)/bin/dep $(TOOLS_HOST_DIR)/dep-v0.4.1;\
         fi
         @chmod +x $(DEP)
         @rm -fr $(TOOLS_HOST_DIR)/tmp
 ```
 
-* build/makelib/helm.mk
+* `build/makelib/helm.mk` to copy existing `helm` binary
 
 ```diff --git a/build/makelib/helm.mk b/build/makelib/helm.mk
 index 607089f..e32194d 100644
@@ -312,7 +314,7 @@ index 607089f..e32194d 100644
         @$(HELM) init -c
 ```
 
-* images/ceph-toolbox/Dockerfile.base
+* `images/ceph-toolbox/Dockerfile.base`
 ```diff --git a/images/ceph-toolbox/Dockerfile.base b/images/ceph-toolbox/Dockerfile.base
 index ed132c2..75f0e9b 100644
 --- a/images/ceph-toolbox/Dockerfile.base
@@ -327,7 +329,7 @@ index ed132c2..75f0e9b 100644
          binutils \
 ```
 
-* images/ceph-toolbox/Makefile
+* `images/ceph-toolbox/Makefile`
 ```diff --git a/images/ceph-toolbox/Makefile b/images/ceph-toolbox/Makefile
 index 513130f..40ceb33 100644
 --- a/images/ceph-toolbox/Makefile
@@ -342,7 +344,7 @@ index 513130f..40ceb33 100644
  TEMP := $(shell mktemp -d)
 ```
 
-* images/ceph/Makefile
+* `images/ceph/Makefile`
 ```diff --git a/images/ceph/Makefile b/images/ceph/Makefile
 index 9b3ac4d..d97da89 100755
 --- a/images/ceph/Makefile
@@ -357,7 +359,7 @@ index 9b3ac4d..d97da89 100755
  TEMP := $(shell mktemp -d)
 ```
 
-* images/ceph/ceph_version
+* `images/ceph/ceph_version` to place pre built docker image
 ```diff --git a/images/ceph/ceph_version b/images/ceph/ceph_version
 index 23d15c3..41e8201 100644
 --- a/images/ceph/ceph_version
@@ -368,7 +370,7 @@ index 23d15c3..41e8201 100644
 ```
 
 TODO: Cockroachdb build
-* images/cockroachdb/Dockerfile
+* `images/cockroachdb/Dockerfile` 
 ```diff --git a/images/cockroachdb/Dockerfile b/images/cockroachdb/Dockerfile
 index bd99b08..596710f 100644
 --- a/images/cockroachdb/Dockerfile
@@ -384,7 +386,7 @@ index bd99b08..596710f 100644
  ADD rook /usr/local/bin/
 ```
 
-* images/cross/Dockerfile
+* `images/cross/Dockerfile`
 
 ```diff --git a/images/cross/Dockerfile b/images/cross/Dockerfile
 index ce421a3..1cf1471 100644
@@ -402,7 +404,7 @@ index ce421a3..1cf1471 100644
  RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
 ```
 
-* images/image.mk
+* `images/image.mk` to add OSBASEIMAGE for s390x
 
 ```diff --git a/images/image.mk b/images/image.mk
 index 579fd78..bf8af51 100644
