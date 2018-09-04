@@ -439,6 +439,14 @@ make test
 ```
 
 * Run integration tests
+  * Download `kubectl` binary
+
+    ```
+    curl -Lo kubectl https://storage.googleapis.com/kubernetes-release/release/v1.10.0/bin/linux/s390x/kubectl
+    chmod +x kubectl 
+    sudo mv kubectl /usr/local/bin/
+    ```
+
   * Setup `minikube v0.26.1`
     - Refer minikube recipe TODO
 
