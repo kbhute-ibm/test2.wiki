@@ -124,7 +124,7 @@ RUN ldconfig
   ```
   docker build -t ceph_12.2.7:latest .
   ```
-__*Note:* Above command will create Ceph docker image with name ceph_12.2.7:latest which will be used as base image by ceph/daemon-base image.__
+_*Note:* Above command will create Ceph docker image with name ceph_12.2.7:latest which will be used as base image by ceph/daemon-base image._
 
 * Get `ceph-container` source code
 
@@ -135,9 +135,8 @@ cd ceph-container
 git checkout v3.0.7
 ```
 
-Modify following files so that it just creates daemon-base image:
-* maint-lib/makelib.mk
-
+* Modify following files so that it creates just daemon-base image:
+  1. maint-lib/makelib.mk
 
 ```diff --git a/maint-lib/makelib.mk b/maint-lib/makelib.mk
 index 203c3cd..f9fcaba 100644
@@ -152,7 +151,7 @@ index 203c3cd..f9fcaba 100644
 
 ```
 
-* maint-lib/stagelib/envglobals.py
+  2. maint-lib/stagelib/envglobals.py
 
 ```diff --git a/maint-lib/stagelib/envglobals.py b/maint-lib/stagelib/envglobals.py
 index fcb5f41..84ad6ac 100644
@@ -174,9 +173,9 @@ index fcb5f41..84ad6ac 100644
 +   BASE_IMAGE = 'ceph_12.2.7:latest'
 ```
 
-* src/daemon-base/__CEPH_BASE_PACKAGES__
+  3. src/daemon-base/__CEPH_BASE_PACKAGES__
 
-```diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
+  ```diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
 index 190cfd1..f4843f5 100644
 --- a/src/daemon-base/__CEPH_BASE_PACKAGES__
 +++ b/src/daemon-base/__CEPH_BASE_PACKAGES__
@@ -195,7 +194,13 @@ index 190cfd1..f4843f5 100644
 -        __RADOSGW_PACKAGE__ \
 -        __GANESHA_PACKAGES__ \
 -        __ISCSI_PACKAGES__
+  ```
+TODO: Gangesha, ceph-common, 
+* Build ceph-container to create ceph/daemon-base docker image
 ```
+
+```
+
 
 ### Step 2: Get source code
 ```
@@ -205,7 +210,6 @@ cd rook
 git checkout v0.8.1  
 cd $GOPATH/src/github.com/rook/rook  
 ```
-
 
 #### Edit helm related make file
 
@@ -500,3 +504,6 @@ case "${1:-}" in
 
 6. tests/scripts/helm.sh up
 7. _output/tests/linux_s390x/integration  -test.v |& tee test_log_1
+
+
+if docker images on host gettibng deleted, try setting minikube_home var
