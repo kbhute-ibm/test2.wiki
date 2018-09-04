@@ -195,12 +195,15 @@ index 190cfd1..f4843f5 100644
 -        __GANESHA_PACKAGES__ \
 -        __ISCSI_PACKAGES__
   ```
-TODO: Gangesha, ceph-common, 
+
+TODO: Gangesha, ceph-common, rbd-mirror, CEPH_MGR_PACKAGE, __RADOSGW_PACKAGE__, __ISCSI_PACKAGES__
+
 * Build ceph-container to create ceph/daemon-base docker image
 ```
-
+make FLAVORS=luminous,rhel7 build
 ```
 
+_*Note:* Above command will create `ceph/daemon-base:HEAD-luminous-rhel7--s390x` docker image which will be used as Rook base image._
 
 ### Step 2: Get source code
 ```
@@ -211,7 +214,358 @@ git checkout v0.8.1
 cd $GOPATH/src/github.com/rook/rook  
 ```
 
-#### Edit helm related make file
+Modify below files to add s390x support:
+
+* Makefile
+
+```diff --git a/Makefile b/Makefile
+index b7f8c81..f960f3e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -115,9 +115,6 @@ endif
+        @$(MAKE) -C images PLATFORM=linux_$(GOHOSTARCH)
+
+ build.all: build.common
+-ifneq ($(GOHOSTARCH),amd64)
+-       $(error cross platform image build only supported on amd64 host currently)
+-endif
+        @$(MAKE) do.build.parallel
+        @$(MAKE) -C images build.all
+```
+
+* build/makelib/common.mk
+
+```diff --git a/build/makelib/common.mk b/build/makelib/common.mk
+index 152df1e..d11dc9d 100644
+--- a/build/makelib/common.mk
++++ b/build/makelib/common.mk
+@@ -35,7 +35,7 @@ GOHOSTOS := $(shell go env GOHOSTOS)
+ GOHOSTARCH := $(shell go env GOHOSTARCH)
+ HOST_PLATFORM := $(GOHOSTOS)_$(GOHOSTARCH)
+
+-ALL_PLATFORMS ?= darwin_amd64 windows_amd64 linux_amd64 linux_arm64
++ALL_PLATFORMS ?= darwin_amd64 windows_amd64 linux_amd64 linux_arm64 linux_s390x
+
+ ifeq ($(PLATFORM),linux_amd64)
+ CROSS_TRIPLE = x86_64-linux-gnu
+@@ -49,6 +49,10 @@ endif
+ ifeq ($(PLATFORM),windows_amd64)
+ CROSS_TRIPLE=x86_64-w64-mingw32
+ endif
++ifeq ($(PLATFORM),linux_s390x)
++DEBIAN_ARCH = s390x
++CROSS_TRIPLE=s390x-redhat-linux
++endif
+ export GOARM
+
+ ifneq ($(PLATFORM),$(HOST_PLATFORM))
+@@ -62,7 +66,7 @@ SED_CMD?=sed -i -e
+ # set the version number. you should not need to do this
+ # for the majority of scenarios.
+ ifeq ($(origin VERSION), undefined)
+-VERSION := $(shell git describe --dirty --always --tags | sed 's/-g/.g/g;s/-dirty/.dirty/g')
++VERSION := $(shell git describe --always --tags | sed 's/-g/.g/g;s/-dirty/.dirty/g')
+ endif
+ export VERSION
+```
+
+* build/makelib/golang.mk
+
+```diff --git a/build/makelib/golang.mk b/build/makelib/golang.mk
+index e41b081..3b8b2b1 100644
+--- a/build/makelib/golang.mk
++++ b/build/makelib/golang.mk
+@@ -177,7 +177,7 @@ $(DEP):
+                GOPATH=$(TOOLS_HOST_DIR)/tmp GOBIN=$(TOOLS_HOST_DIR) $(GOHOST) get -u github.com/golang/dep/cmd/dep;\
+                mv $(TOOLS_HOST_DIR)/dep $@;\
+        else \
+-               curl -sL -o $(DEP) https://github.com/golang/dep/releases/download/$(DEP_VERSION)/dep-$(GOHOSTOS)-$(GOHOSTARCH);\
++       cp $(GOPATH)/bin/dep $(TOOLS_HOST_DIR)/dep-v0.4.1;\
+        fi
+        @chmod +x $(DEP)
+        @rm -fr $(TOOLS_HOST_DIR)/tmp
+```
+
+* build/makelib/helm.mk
+
+```diff --git a/build/makelib/helm.mk b/build/makelib/helm.mk
+index 607089f..e32194d 100644
+--- a/build/makelib/helm.mk
++++ b/build/makelib/helm.mk
+@@ -20,7 +20,7 @@ HELM_CHARTS_DIR ?= $(ROOT_DIR)/cluster/charts
+ HELM_OUTPUT_DIR ?= $(OUTPUT_DIR)/charts
+
+ HELM_HOME := $(abspath $(CACHE_DIR)/helm)
+-HELM_VERSION := v2.5.1
++HELM_VERSION := v2.6.1
+ HELM := $(TOOLS_HOST_DIR)/helm-$(HELM_VERSION)
+ HELM_INDEX := $(HELM_OUTPUT_DIR)/index.yaml
+ export HELM_HOME
+@@ -31,8 +31,7 @@ $(HELM_OUTPUT_DIR):
+ $(HELM):
+        @echo === installing helm
+        @mkdir -p $(TOOLS_HOST_DIR)/tmp
+-       @curl -sL https://storage.googleapis.com/kubernetes-helm/helm-$(HELM_VERSION)-$(GOHOSTOS)-$(GOHOSTARCH).tar.gz | tar -xz -C $(TOOLS_HOST_DIR)/tmp
+-       @mv $(TOOLS_HOST_DIR)/tmp/$(GOHOSTOS)-$(GOHOSTARCH)/helm $(HELM)
++       cp $(GOPATH)/src/k8s.io/helm/bin/helm $(HELM)
+        @rm -fr $(TOOLS_HOST_DIR)/tmp
+        @$(HELM) init -c
+```
+
+* images/ceph-toolbox/Dockerfile.base
+```diff --git a/images/ceph-toolbox/Dockerfile.base b/images/ceph-toolbox/Dockerfile.base
+index ed132c2..75f0e9b 100644
+--- a/images/ceph-toolbox/Dockerfile.base
++++ b/images/ceph-toolbox/Dockerfile.base
+@@ -17,7 +17,6 @@ FROM BASEIMAGE
+ SHELL ["/bin/bash","-c"]
+
+ RUN yum --assumeyes update && \
+-    yum --assumeyes install epel-release && \
+     yum --assumeyes update && \
+     yum --assumeyes install \
+         binutils \
+```
+
+* images/ceph-toolbox/Makefile
+```diff --git a/images/ceph-toolbox/Makefile b/images/ceph-toolbox/Makefile
+index 513130f..40ceb33 100644
+--- a/images/ceph-toolbox/Makefile
++++ b/images/ceph-toolbox/Makefile
+@@ -20,7 +20,7 @@ IMAGES = $(TOOLBOX_IMAGE) $(TOOLBOX_BASE_IMAGE)
+ CACHE_IMAGES = $(TOOLBOX_BASE_IMAGE)
+
+ CEPH_VERSION = $(shell cat ../ceph/ceph_version)
+-BASEIMAGE = $(CEPH_VERSION)-$(PLATFORM_ARCH)
++BASEIMAGE = $(CEPH_VERSION)#-$(PLATFORM_ARCH)
+
+ TEMP := $(shell mktemp -d)
+```
+
+* images/ceph/Makefile
+```diff --git a/images/ceph/Makefile b/images/ceph/Makefile
+index 9b3ac4d..d97da89 100755
+--- a/images/ceph/Makefile
++++ b/images/ceph/Makefile
+@@ -21,7 +21,7 @@ CEPH_IMAGE = $(BUILD_REGISTRY)/ceph-$(GOARCH)
+ IMAGES = $(CEPH_IMAGE)
+
+ CEPH_VERSION = $(shell cat ceph_version)
+-BASEIMAGE = $(CEPH_VERSION)-$(PLATFORM_ARCH)
++BASEIMAGE = $(CEPH_VERSION)#-$(PLATFORM_ARCH)
+
+ TEMP := $(shell mktemp -d)
+```
+
+* images/ceph/ceph_version
+```diff --git a/images/ceph/ceph_version b/images/ceph/ceph_version
+index 23d15c3..41e8201 100644
+--- a/images/ceph/ceph_version
++++ b/images/ceph/ceph_version
+@@ -1 +1 @@
+-ceph/daemon-base:v3.0.7-stable-3.0-luminous-centos-7
++ceph/daemon-base:HEAD-luminous-rhel7--s390x
+```
+
+TODO: Cockroachdb build
+* images/cockroachdb/Dockerfile
+```diff --git a/images/cockroachdb/Dockerfile b/images/cockroachdb/Dockerfile
+index bd99b08..596710f 100644
+--- a/images/cockroachdb/Dockerfile
++++ b/images/cockroachdb/Dockerfile
+@@ -12,7 +12,8 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+
+-FROM cockroachdb/cockroach:v2.0.2
++#FROM cockroachdb/cockroach:v2.0.2
++FROM ecos0003:5000/rhel:7.5
+
+ ADD rook /usr/local/bin/
+```
+
+* images/cross/Dockerfile
+
+```diff --git a/images/cross/Dockerfile b/images/cross/Dockerfile
+index ce421a3..1cf1471 100644
+--- a/images/cross/Dockerfile
++++ b/images/cross/Dockerfile
+@@ -12,7 +12,8 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+
+-FROM ubuntu:16.04
++#FROM ubuntu:16.04
++FROM s390x/ubuntu:16.04
+
+ # install build tools, compilers and cross compilers for all supported platforms
+ RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
+```
+
+* images/image.mk
+
+```diff --git a/images/image.mk b/images/image.mk
+index 579fd78..bf8af51 100644
+--- a/images/image.mk
++++ b/images/image.mk
+@@ -33,6 +33,9 @@ OSBASEIMAGE = $(OSBASE)
+ else ifeq ($(GOARCH),arm64)
+ PLATFORM_ARCH = aarch64
+ OSBASEIMAGE = arm64v8/$(OSBASE)
++else ifeq ($(GOARCH),s390x)
++PLATFORM_ARCH = s390x
++OSBASEIMAGE = ecos0003:5000/rhel:7.5
+ else
+ $(error Unknown go architecture $(GOARCH))
+ endif
+```
+
+
+
+## Testing
+
+* tests/scripts/helm.sh
+```diff --git a/tests/scripts/helm.sh b/tests/scripts/helm.sh
+index 8627bbb..07bd0bc 100755
+--- a/tests/scripts/helm.sh
++++ b/tests/scripts/helm.sh
+@@ -7,9 +7,7 @@ install() {
+     dist="$(uname -s)"
+     # shellcheck disable=SC2021
+     dist=$(echo "${dist}" | tr "[A-Z]" "[a-z]")
+-    wget "https://storage.googleapis.com/kubernetes-helm/helm-v2.6.0-${dist}-amd64.tar.gz"
+-    tar -zxvf "helm-v2.6.0-${dist}-amd64.tar.gz"
+-    sudo mv "${dist}-amd64/helm" /usr/local/bin/helm
++    sudo cp ${GOPATH}/src/k8s.io/helm/bin/helm /usr/local/bin/helm
+
+     #Init helm
+     helm init
+@@ -58,8 +56,8 @@ helm_reset() {
+     # shellcheck disable=SC2021
+     dist=$(echo "${dist}" | tr "[A-Z]" "[a-z]")
+     sudo rm /usr/local/bin/helm
+-    rm -rf "${dist}-amd64/"
+-    rm "helm-v2.6.0-${dist}-amd64.tar.gz"*
++    rm -rf "${dist}-s390x/"
++    rm "helm-v2.6.1-${dist}-s390x.tar.gz"*
+     pgrep helm | grep -v grep | awk '{print $2}'| xargs kill -9
+
+ }
+@@ -69,7 +67,7 @@ case "${1:-}" in
+     up)
+         install
+         # shellcheck disable=2002
+-        cat _output/version | xargs "${scriptdir}/makeTestImages.sh" tag amd64 || true
++        cat _output/version | xargs "${scriptdir}/makeTestImages.sh" tag s390x || true
+         helm repo add stable https://kubernetes-charts.storage.googleapis.com/
+         ;;
+     clean)
+```
+
+* tests/scripts/makeTestImages.sh
+```diff --git a/tests/scripts/makeTestImages.sh b/tests/scripts/makeTestImages.sh
+index f46f634..762ce0a 100755
+--- a/tests/scripts/makeTestImages.sh
++++ b/tests/scripts/makeTestImages.sh
+@@ -8,7 +8,7 @@ source "${scriptdir}/../../build/common.sh"
+ case "${1:-}" in
+     save)
+         case "${2:-}" in
+-            arm|arm64|amd64)
++            arm|arm64|amd64|s390x)
+                 docker tag "${BUILD_REGISTRY}/ceph-$2:latest" rook/ceph:master
+                 docker tag "${BUILD_REGISTRY}/ceph-toolbox-$2:latest" rook/ceph-toolbox:master
+                 docker tag "${BUILD_REGISTRY}/cockroachdb-$2:latest" rook/cockroachdb:master
+@@ -30,7 +30,7 @@ case "${1:-}" in
+         ;;
+     load)
+         case "${2:-}" in
+-            arm|arm64|amd64)
++            arm|arm64|amd64|s390x)
+                 docker load -i "ceph-$2.tar"
+                 docker load -i "cockroachdb-$2.tar"
+                 ;;
+@@ -42,7 +42,7 @@ case "${1:-}" in
+         ;;
+     tag)
+         case "${2:- }" in
+-            arm|arm64|amd64)
++            arm|arm64|amd64|s390x)
+                 tag_version="${3:-"master"}"
+                 docker tag "${BUILD_REGISTRY}/ceph-$2:latest" "rook/ceph:${tag_version}"
+                 docker tag "${BUILD_REGISTRY}/ceph-toolbox-$2:latest" "rook/ceph-toolbox:${tag_version}"
+```
+
+* tests/scripts/minikube.sh
+```diff --git a/tests/scripts/minikube.sh b/tests/scripts/minikube.sh
+index fe69ef8..bd0ec99 100755
+--- a/tests/scripts/minikube.sh
++++ b/tests/scripts/minikube.sh
+@@ -72,7 +72,7 @@ function wait_for_ssh() {
+ function copy_image_to_cluster() {
+     local build_image=$1
+     local final_image=$2
+-    docker save "${build_image}" | (eval "$(minikube docker-env --shell bash)" && docker load && docker tag "${build_image}" "${final_image}")
++    docker save "${build_image}" | (docker load && docker tag "${build_image}" "${final_image}")
+ }
+
+ # Deletes pods with 'rook-' prefix. Namespace is expected as the first argument
+@@ -111,16 +111,17 @@ case "${1:-}" in
+       minikube start --memory="${MEMORY}" -b localkube --kubernetes-version "${KUBE_VERSION}" --extra-config=apiserver.Authorization.Mode=RBAC
+     else
+       echo "starting minikube with kubeadm bootstrapper"
+-      minikube start --memory="${MEMORY}" -b kubeadm --kubernetes-version "${KUBE_VERSION}"
++      minikube start --memory="${MEMORY}" --v=2 -b kubeadm --kubernetes-version "${KUBE_VERSION}" --vm-driver=none
+       wait_for_ssh
+     fi
+     # create a link so the default dataDirHostPath will work for this environment
+     minikube ssh "sudo mkdir -p /mnt/sda1/${PWD}; sudo mkdir -p $(dirname $PWD); sudo ln -s /mnt/sda1/${PWD} $(dirname $PWD)/"
+     minikube ssh "sudo mkdir /mnt/sda1/var/lib/rook;sudo ln -s /mnt/sda1/var/lib/rook /var/lib/rook"
+-    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-amd64" rook/ceph:master
+-    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-toolbox-amd64" rook/ceph-toolbox:master
+-    copy_image_to_cluster "${BUILD_REGISTRY}/cockroachdb-amd64" rook/cockroachdb:master
+-    copy_image_to_cluster "${BUILD_REGISTRY}/minio-amd64" rook/minio:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-s390x" rook/ceph:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-toolbox-s390x" rook/ceph-toolbox:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/cockroachdb-s390x" rook/cockroachdb:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/minio-s390x" rook/minio:master
++
+     ;;
+   down)
+     minikube stop
+@@ -131,10 +132,11 @@ case "${1:-}" in
+     ;;
+   update)
+     echo "updating the rook images"
+-    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-amd64" rook/ceph:master
+-    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-toolbox-amd64" rook/ceph-toolbox:master
+-    copy_image_to_cluster "${BUILD_REGISTRY}/cockroachdb-amd64" rook/cockroachdb:master
+-    copy_image_to_cluster "${BUILD_REGISTRY}/minio-amd64" rook/minio:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-s390x" rook/ceph:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-toolbox-s390x" rook/ceph-toolbox:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/cockroachdb-s390x" rook/cockroachdb:master
++    copy_image_to_cluster "${BUILD_REGISTRY}/minio-s390x" rook/minio:master
++
+     ;;
+   restart)
+     if check_context; then
+@@ -155,8 +157,8 @@ case "${1:-}" in
+   helm)
+     echo " copying rook image for helm"
+     helm_tag="$(cat _output/version)"
+-    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-amd64" "rook/ceph:${helm_tag}"
+-    copy_image_to_cluster "${BUILD_REGISTRY}/minio-amd64" "rook/minio:${helm_tag}"
++    copy_image_to_cluster "${BUILD_REGISTRY}/ceph-s390x" "rook/ceph:${helm_tag}"
++    copy_image_to_cluster "${BUILD_REGISTRY}/minio-s390x" "rook/minio:${helm_tag}"
+     ;;
+   clean)
+     minikube delete
+```
+
+
+============================== 0.7.1 ============================== 
+
+* Edit `build/makelib/helm.mk`
 
 ```diff --git a/build/makelib/helm.mk b/build/makelib/helm.mk  
 index e0e2706..d5ed7e2 100644
