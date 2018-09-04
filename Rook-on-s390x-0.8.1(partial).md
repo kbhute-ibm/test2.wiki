@@ -12,13 +12,13 @@ export PATH=$GOPATH/bin:$PATH
 ```
 
 * Install `go`
-```
-cd  /<source_root>/src/github.com/
-curl -O https://storage.googleapis.com/golang/go1.8.linux-s390x.tar.gz
-tar -xvf go1.8.linux-s390x.tar.gz
-mv go /usr/local
-export PATH=/usr/local/go/bin:$PATH
-```
+  ```
+  cd  /<source_root>/src/github.com/
+  curl -O https://storage.googleapis.com/golang/go1.8.linux-s390x.tar.gz
+  tar -xvf go1.8.linux-s390x.tar.gz
+  mv go /usr/local
+  export PATH=/usr/local/go/bin:$PATH
+  ```
 
 * Build `Helm` 
 
@@ -26,42 +26,42 @@ export PATH=/usr/local/go/bin:$PATH
 
 * Build `dep`
 
-```
-cd /<source_root>/  
-go get -d -u github.com/golang/dep  
-cd $GOPATH/src/github.com/golang/dep  
-git checkout v0.4.1 
-go install -ldflags="-X main.version=v0.4.1" ./cmd/dep  
-export PATH=$GOPATH/bin:$PATH  
-dep version  
-```
+  ```
+  cd /<source_root>/  
+  go get -d -u github.com/golang/dep  
+  cd $GOPATH/src/github.com/golang/dep  
+  git checkout v0.4.1 
+  go install -ldflags="-X main.version=v0.4.1" ./cmd/dep  
+  export PATH=$GOPATH/bin:$PATH  
+  dep version  
+  ```
 
 * Build Ceph docker image
 
- 1. Create Dockerfile with following contents:
+  - Create Dockerfile with following contents:
 
-  ```
-FROM ecos0003:5000/rhel:7.5
-
-RUN yum install -y wget tar make git vim python-setuptools python-setuptools-devel && easy_install pip
-TODO: 
-COPY install-deps.sh /home/test/ceph
-COPY do-cmake.sh /home/test/ceph
-
-# Babeltrace
-RUN cd /home/test && yum install -y uuid-devel glibc-devel glib2-devel popt-devel  \ 
-libtool flex bison python3-sphinx automake autoconf elfutils-devel elfutils-libelf-devel libuuid-devel && \
-  git clone https://github.com/efficios/babeltrace && \
-  cd babeltrace && \
-  git checkout v1.5.4 && \
-  ./bootstrap && \
-  ./configure && \
-  make && \
-  make install && \
-  ldconfig
-
-# userspace-rcu
-RUN cd /home/test && git clone https://github.com/urcu/userspace-rcu && \
+    ```
+    FROM ecos0003:5000/rhel:7.5
+    
+    RUN yum install -y wget tar make git vim python-setuptools python-setuptools-devel && easy_install pip
+    TODO: 
+    COPY install-deps.sh /home/test/ceph
+    COPY do-cmake.sh /home/test/ceph
+    
+    # Babeltrace
+    RUN cd /home/test && yum install -y uuid-devel glibc-devel glib2-devel popt-devel  \ 
+    libtool flex bison python3-sphinx automake autoconf elfutils-devel elfutils-libelf-devel libuuid-devel && \
+    git clone https://github.com/efficios/babeltrace && \
+    cd babeltrace && \
+    git checkout v1.5.4 && \
+    ./bootstrap && \
+    ./configure && \
+    make && \
+    make install && \
+    ldconfig
+        
+    # userspace-rcu
+    RUN cd /home/test && git clone https://github.com/urcu/userspace-rcu && \
     cd userspace-rcu/ && \
     git checkout v0.10.1 && \
     ./bootstrap && \
@@ -69,141 +69,144 @@ RUN cd /home/test && git clone https://github.com/urcu/userspace-rcu && \
     make && \
     make install && \
     ldconfig
-
-# lttng-ust-dev
-RUN cd /home/test && git clone https://github.com/dgoulet/lttng-ust-dev && \
-   cd lttng-ust-dev/ && \
-  ./bootstrap && \
-  ./configure && \
-  make && \
-  make install && \
-  ldconfig
-
-# leveldb
-RUN cd /home/test && yum install -y gcc-c++ && \
-   git clone https://github.com/google/leveldb && \
-   cd leveldb && \
-   git checkout v1.20 && \
-   make && \
-   cp out-shared/libleveldb.* /usr/lib/ && \
-   cp -r include/leveldb /usr/local/include/
-
-# pecan
-RUN cd /home/test && git clone https://github.com/pecan/pecan.git && \
-   cd pecan/ && \
-   python setup.py install
-
-# jq
-RUN cd /home/test && git clone https://github.com/stedolan/jq && \
-   cd jq && \
-   git checkout jq-1.5 && \
-   git submodule update --init && \
-   autoreconf -fi && ./configure --with-oniguruma=/usr && \
-   make -j8 && make install
-
-# Werkzeug
-  pip install -U Werkzeug
-
-RUN cd /home/test && git clone https://github.com/ceph/ceph && \
-  cd ceph/ && \
-  git checkout v12.2.7
-
-ToDo: Modify install-deps.sh & do-cmake.sh
-
-RUN ./install-deps.sh && \
-  ./do_cmake.sh && \
-  cd build && \
-  make && \
-  make install && \
-  echo "Ceph 12.2.7 is installed succcessfully"
-
-ENV PATH=/home/test/ceph/build/bin/:$PATH
-ENV PYTHONPATH=/home/test/ceph/src/pybind
-RUN ldconfig
-  ```
-
-  2. Build Ceph dockerfile as follows:
-  ```
-  docker build -t ceph_12.2.7:latest .
-  ```
+    
+    # lttng-ust-dev
+    RUN cd /home/test && git clone https://github.com/dgoulet/lttng-ust-dev && \
+    cd lttng-ust-dev/ && \
+    ./bootstrap && \
+    ./configure && \
+    make && \
+    make install && \
+    ldconfig
+    
+    # leveldb
+    RUN cd /home/test && yum install -y gcc-c++ && \
+    git clone https://github.com/google/leveldb && \
+    cd leveldb && \
+    git checkout v1.20 && \
+    make && \
+    cp out-shared/libleveldb.* /usr/lib/ && \
+    cp -r include/leveldb /usr/local/include/
+    
+    # pecan
+    RUN cd /home/test && git clone https://github.com/pecan/pecan.git && \
+    cd pecan/ && \
+    python setup.py install
+    
+    # jq
+    RUN cd /home/test && git clone https://github.com/stedolan/jq && \
+    cd jq && \
+    git checkout jq-1.5 && \
+    git submodule update --init && \
+    autoreconf -fi && ./configure --with-oniguruma=/usr && \
+    make -j8 && make install
+    
+    # Werkzeug
+    pip install -U Werkzeug
+    
+    RUN cd /home/test && git clone https://github.com/ceph/ceph && \
+    cd ceph/ && \
+    git checkout v12.2.7
+    
+    ToDo: Modify install-deps.sh & do-cmake.sh
+    
+    RUN ./install-deps.sh && \
+    ./do_cmake.sh && \
+    cd build && \
+    make && \
+    make install && \
+    echo "Ceph 12.2.7 is installed succcessfully"
+    
+    ENV PATH=/home/test/ceph/build/bin/:$PATH
+    ENV PYTHONPATH=/home/test/ceph/src/pybind
+    RUN ldconfig    
+    ```
+    
+  - Build Ceph dockerfile as follows:
+    
+    ```
+    docker build -t ceph_12.2.7:latest .
+    ```
+    
 _*Note:* Above command will create Ceph docker image with name ceph_12.2.7:latest which will be used as base image by ceph/daemon-base image._
 
-* Get `ceph-container` source code
+* Build `ceph-container`
 
-```
-cd /<scource_root>
-git clone https://github.com/ceph/ceph-container
-cd ceph-container
-git checkout v3.0.7
-```
-
-Modify following files so that it creates just daemon-base image:
-  - maint-lib/makelib.mk
-
-```diff --git a/maint-lib/makelib.mk b/maint-lib/makelib.mk
-index 203c3cd..f9fcaba 100644
---- a/maint-lib/makelib.mk
-+++ b/maint-lib/makelib.mk
-@@ -1,5 +1,5 @@
- # Container images built for each flavor
--IMAGES_TO_BUILD := daemon-base daemon
-+IMAGES_TO_BUILD := daemon-base
-
- HOST_ARCH ?= $(shell uname --machine)
-
-```
-
-  - maint-lib/stagelib/envglobals.py
-
-```diff --git a/maint-lib/stagelib/envglobals.py b/maint-lib/stagelib/envglobals.py
-index fcb5f41..84ad6ac 100644
---- a/maint-lib/stagelib/envglobals.py
-+++ b/maint-lib/stagelib/envglobals.py
-@@ -73,11 +73,11 @@ def getEnvVar(varname):
-
-
- def exportBaseImageEnvVar():
--    BASE_IMAGE = "{}:{}".format(getEnvVar('BASEOS_REPO'), getEnvVar('BASEOS_TAG'))
--    if getEnvVar('BASEOS_REGISTRY'):
--        BASE_IMAGE = "{}/{}".format(getEnvVar('BASEOS_REGISTRY'), BASE_IMAGE)
--    os.environ['BASE_IMAGE'] = BASE_IMAGE
--
-+#    BASE_IMAGE = "{}:{}".format(getEnvVar('BASEOS_REPO'), getEnvVar('BASEOS_TAG'))
-+#    if getEnvVar('BASEOS_REGISTRY'):
-+#        BASE_IMAGE = "{}/{}".format(getEnvVar('BASEOS_REGISTRY'), BASE_IMAGE)
-+#    os.environ['BASE_IMAGE'] = BASE_IMAGE
-+   BASE_IMAGE = 'ceph_12.2.7:latest'
-```
-
-  - `src/daemon-base/__CEPH_BASE_PACKAGES__`
-
-  ```diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
-index 190cfd1..f4843f5 100644
---- a/src/daemon-base/__CEPH_BASE_PACKAGES__
-+++ b/src/daemon-base/__CEPH_BASE_PACKAGES__
-@@ -1,14 +1,5 @@
- \
-         ca-certificates \
-         e2fsprogs \
--        ceph-common__ENV_[CEPH_POINT_RELEASE]__  \
--        ceph-mon__ENV_[CEPH_POINT_RELEASE]__  \
--        ceph-osd__ENV_[CEPH_POINT_RELEASE]__ \
--        ceph-mds__ENV_[CEPH_POINT_RELEASE]__ \
--        rbd-mirror__ENV_[CEPH_POINT_RELEASE]__  \
--        __CEPH_MGR_PACKAGE__\
-         kmod \
-        lvm2 \
--        __RADOSGW_PACKAGE__ \
--        __GANESHA_PACKAGES__ \
--        __ISCSI_PACKAGES__
+  - Get source code
+  ```
+  cd /<scource_root>
+  git clone https://github.com/ceph/ceph-container
+  cd ceph-container
+  git checkout v3.0.7
   ```
 
-TODO: Gangesha, ceph-common, rbd-mirror, CEPH_MGR_PACKAGE, __RADOSGW_PACKAGE__, __ISCSI_PACKAGES__
+  - Modify following files so that it creates just daemon-base image:
+    - maint-lib/makelib.mk
+    
+    ```diff --git a/maint-lib/makelib.mk b/maint-lib/makelib.mk
+    index 203c3cd..f9fcaba 100644
+    --- a/maint-lib/makelib.mk
+    +++ b/maint-lib/makelib.mk
+    @@ -1,5 +1,5 @@
+    # Container images built for each flavor
+    -IMAGES_TO_BUILD := daemon-base daemon
+    +IMAGES_TO_BUILD := daemon-base
+    
+    HOST_ARCH ?= $(shell uname --machine)
+    
+    ```
+    
+    - maint-lib/stagelib/envglobals.py
+    
+    ```diff --git a/maint-lib/stagelib/envglobals.py b/maint-lib/stagelib/envglobals.py
+    index fcb5f41..84ad6ac 100644
+    --- a/maint-lib/stagelib/envglobals.py
+    +++ b/maint-lib/stagelib/envglobals.py
+    @@ -73,11 +73,11 @@ def getEnvVar(varname):
+    
+    
+    def exportBaseImageEnvVar():
+    -    BASE_IMAGE = "{}:{}".format(getEnvVar('BASEOS_REPO'), getEnvVar('BASEOS_TAG'))
+    -    if getEnvVar('BASEOS_REGISTRY'):
+    -        BASE_IMAGE = "{}/{}".format(getEnvVar('BASEOS_REGISTRY'), BASE_IMAGE)
+    -    os.environ['BASE_IMAGE'] = BASE_IMAGE
+    -
+    +#    BASE_IMAGE = "{}:{}".format(getEnvVar('BASEOS_REPO'), getEnvVar('BASEOS_TAG'))
+    +#    if getEnvVar('BASEOS_REGISTRY'):
+    +#        BASE_IMAGE = "{}/{}".format(getEnvVar('BASEOS_REGISTRY'), BASE_IMAGE)
+    +#    os.environ['BASE_IMAGE'] = BASE_IMAGE
+    +   BASE_IMAGE = 'ceph_12.2.7:latest'
+    ```
+    
+    - `src/daemon-base/__CEPH_BASE_PACKAGES__`
+    
+    ```diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
+    index 190cfd1..f4843f5 100644
+    --- a/src/daemon-base/__CEPH_BASE_PACKAGES__
+    +++ b/src/daemon-base/__CEPH_BASE_PACKAGES__
+    @@ -1,14 +1,5 @@
+    \
+    ca-certificates \
+    e2fsprogs \
+    -        ceph-common__ENV_[CEPH_POINT_RELEASE]__  \
+    -        ceph-mon__ENV_[CEPH_POINT_RELEASE]__  \
+    -        ceph-osd__ENV_[CEPH_POINT_RELEASE]__ \
+    -        ceph-mds__ENV_[CEPH_POINT_RELEASE]__ \
+    -        rbd-mirror__ENV_[CEPH_POINT_RELEASE]__  \
+    -        __CEPH_MGR_PACKAGE__\
+    kmod \
+    lvm2 \
+    -        __RADOSGW_PACKAGE__ \
+    -        __GANESHA_PACKAGES__ \
+    -        __ISCSI_PACKAGES__
+    ```
 
-* Build `ceph-container`
-```
-make FLAVORS=luminous,rhel7 build
-```
+    TODO: Gangesha, ceph-common, rbd-mirror, CEPH_MGR_PACKAGE, __RADOSGW_PACKAGE__, __ISCSI_PACKAGES__
+
+  - Build `ceph-container`
+  ```
+  make FLAVORS=luminous,rhel7 build
+  ```
 
 _*Note:* Above command will create `ceph/daemon-base:HEAD-luminous-rhel7--s390x` docker image which will be used as Rook base image._
 
