@@ -137,8 +137,8 @@ cd ceph-container
 git checkout v3.0.7
 ```
 
-* Modify following files so that it creates just daemon-base image:
-  1. maint-lib/makelib.mk
+Modify following files so that it creates just daemon-base image:
+  - maint-lib/makelib.mk
 
 ```diff --git a/maint-lib/makelib.mk b/maint-lib/makelib.mk
 index 203c3cd..f9fcaba 100644
@@ -153,7 +153,7 @@ index 203c3cd..f9fcaba 100644
 
 ```
 
-  2. maint-lib/stagelib/envglobals.py
+  - maint-lib/stagelib/envglobals.py
 
 ```diff --git a/maint-lib/stagelib/envglobals.py b/maint-lib/stagelib/envglobals.py
 index fcb5f41..84ad6ac 100644
@@ -175,7 +175,7 @@ index fcb5f41..84ad6ac 100644
 +   BASE_IMAGE = 'ceph_12.2.7:latest'
 ```
 
-  3. `src/daemon-base/__CEPH_BASE_PACKAGES__`
+  - `src/daemon-base/__CEPH_BASE_PACKAGES__`
 
   ```diff --git a/src/daemon-base/__CEPH_BASE_PACKAGES__ b/src/daemon-base/__CEPH_BASE_PACKAGES__
 index 190cfd1..f4843f5 100644
