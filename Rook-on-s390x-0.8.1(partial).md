@@ -2,7 +2,7 @@
 sudo yum update
 sudo yum install -y curl docker git make wget firewalld gnutls
 
-TODO Install Docker version > 1.13 && < 17 
+TODO Install Docker version > 1.13 && < 17(recommended)  
 sudo yum install -y docker
 
 ```
