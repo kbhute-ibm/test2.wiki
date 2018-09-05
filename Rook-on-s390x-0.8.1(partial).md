@@ -41,7 +41,7 @@ export PATH=$GOPATH/bin:$PATH
   - Create Dockerfile with following contents:
 
     ```
-    FROM ecos0003:5000/rhel:7.5
+    FROM <rhel7-docker-image>
     
     RUN yum install -y wget tar make git vim python-setuptools python-setuptools-devel && easy_install pip
     TODO: 
@@ -386,7 +386,7 @@ index bd99b08..596710f 100644
 
 -FROM cockroachdb/cockroach:v2.0.2
 +#FROM cockroachdb/cockroach:v2.0.2
-+FROM ecos0003:5000/rhel:7.5
++FROM <rhel7-docker-image>
 
  ADD rook /usr/local/bin/
 ```
@@ -421,7 +421,7 @@ index 579fd78..bf8af51 100644
  OSBASEIMAGE = arm64v8/$(OSBASE)
 +else ifeq ($(GOARCH),s390x)
 +PLATFORM_ARCH = s390x
-+OSBASEIMAGE = ecos0003:5000/rhel:7.5
++OSBASEIMAGE = <rhel7-docker-image>
  else
  $(error Unknown go architecture $(GOARCH))
  endif
