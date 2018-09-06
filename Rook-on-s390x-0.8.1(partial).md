@@ -615,3 +615,4 @@ make test
 
 
 if docker images on host gettibng deleted, try setting minikube_home var
+stop minikube
