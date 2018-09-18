@@ -393,16 +393,6 @@ _**General Notes:**_
 	cd /<source_root>/couchbase/
 	make
 	```		
-	_**Note**: Sometimes couchbase will automatically install incompatible versions of go on RHEL and SLES. 
-		   If the build fails with the message: `Failed running go install` Then run the following commands   before restarting the build._
-	
-	```bash
-	cd /<source_root>/.cbdepscache/exploded/s390x
-	rm -rf .cbdepscache/exploded/s390x
-	sudo ln -s /usr/local/go .cbdepscache/exploded/s390x/
-	cd /<source_root>/couchbase/
-	make clean
-	```	
 
  #### Step 4 : Start the server
 			
