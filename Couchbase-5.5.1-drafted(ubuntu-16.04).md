@@ -324,10 +324,6 @@ _**General Notes:**_
 
  	9.	`/<source_root>/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
  		```diff
- 		diff --git a/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.h b/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.hOrig
- 		index 4b3a046..9ecd6ae 100644
- 		--- a/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.h
- 		+++ b/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.hOrig
  		@@ -19,7 +19,7 @@
  		
  		 #include <memory>
