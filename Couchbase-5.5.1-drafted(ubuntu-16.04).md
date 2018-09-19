@@ -323,15 +323,19 @@ _**General Notes:**_
  		```
 
  	9.	`/<source_root>/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
-
  		```diff
- 		#pragma once
+ 		diff --git a/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.h b/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.hOrig
+ 		index 4b3a046..9ecd6ae 100644
+ 		--- a/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.h
+ 		+++ b/home/test/couchbase/kv_engine/engines/ep/src/tagged_ptr.hOrig
+ 		@@ -19,7 +19,7 @@
  		
- 		#include <memory>
+ 		 #include <memory>
+ 		
  		-#if !__x86_64__ && !_M_X64
  		+#if !__x86_64__ && !_M_X64 && !__s390x__
- 		#error "TaggedPtr is x64 specific code.  Not tested on other architectures"
- 		#endif
+ 		 #error "TaggedPtr is x64 specific code.  Not tested on other architectures"
+  		#endif
  		```
 
 *	Replace Boltdb package
