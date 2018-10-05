@@ -313,10 +313,11 @@ _**General Notes:**_
    		uint64_t low, high;
    		__asm__ volatile("rdtsc" : "=a"(low), "=d"(high));
 		return (high << 32) | low;
-		+#elif defined(__s390x__)
-		+  uint64_t res;
-		+  __asm__ volatile("stck %0" : "=m"(res));
-		+  return res;
+		+#elif defined(__s390__) // Covers both s390 and s390x.
+		+  // Return the CPU clock.
+		+  uint64_t tsc;
+		+  asm("stck %0" : "=Q"(tsc) : : "cc");
+		+  return tsc;
 		 #elif defined(__powerpc__) || defined(__ppc__)
 		   // This returns a time-base, which is not always precisely a cycle-count.
 		   int64_t tbl, tbu0, tbu1;
